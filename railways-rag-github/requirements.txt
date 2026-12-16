@@ -1,6 +1,0 @@
-requests
-beautifulsoup4
-docling
-transformers
-qdrant-client
-fastembed
