@@ -9,19 +9,30 @@ in January 2026 (for Vande Bharat Sleeper trains only) and replaced in March 202
 trains). A system that retrieves the 2015 page confidently gives an answer that *was*
 correct. This project measures that failure, fixes it, and shows the effect in numbers.
 
-> **Status:** v1 is scored on all 82 questions; v2 on 47 so far (Groq free-tier limit:
-> 100 requests/day per model). Final numbers will replace the preliminary ones below.
+> **Status:** final. Both versions are scored on all 82 questions.
 
 ## Results
 
-**On the same 47 questions (v2 run in progress):**
+**All 82 questions, same questions for both versions:**
 
 | | Correct | Faithful | Refusal accuracy | Version traps | Source conflicts |
 |---|---|---|---|---|---|
-| v1: hybrid search + reranker | 74% | 87% | 98% | 3 / 6 | 1 / 3 |
-| **v2: + cleaned data + date/trust-aware ranking** | **89%** | **89%** | **98%** | **6 / 6** | **2 / 3** |
+| v1: hybrid search + reranker | 84% | 91% | 98% | 3 / 6 | 1 / 3 |
+| **v2: + cleaned data + date/trust-aware ranking** | **91%** | **91%** | **99%** | **6 / 6** | **2 / 3** |
 
-v2 fixed 8 questions and broke 1. That one was model randomness: identical sources, different answer.
+By category, v2 gets every version-trap, history, train-specific, multi-hop and unanswerable
+question right; plain fact lookups hold at 90%.
+
+v2 fixed 9 questions and broke 3. The 3 regressions are worth reading:
+- **q26** (which trains the January 2026 amendment covers): the answer named one of the two
+  train types and left out the other, though both were in the retrieved sources.
+- **q61** (largest suitcase in the compartment): the answer added size limits that are not in
+  the sources, a faithfulness failure the judge caught.
+- **q72** (cancer-patient concession in sleeper class): the answer gave 50% instead of the
+  100% in the source.
+
+None of the three is caused by the re-ranking change: the right sources were retrieved, and the
+model misused them. Single runs also vary, so a ±1–2 question swing is within noise.
 
 **Retrieval (all 76 answerable questions, no LLM):**
 
@@ -79,7 +90,7 @@ programmatically against its source text.
   graded by an LLM judge; **refusal accuracy**; and a deterministic **keyword** check.
 - The judge (`qwen3.8-27b`) is a **different model** from the one answering
   (`gpt-oss-120b`), to avoid a model grading itself too kindly.
-- The keyword check scores far lower than the judge (67% vs 89%) because it misses valid
+- The keyword check scores far lower than the judge (76% vs 91% for v2) because it misses valid
   rephrasings. That's why both are reported, and judge verdicts were spot-checked by hand.
 
 ## Pipeline
